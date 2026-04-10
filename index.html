@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rolezinho pela Favela – Turismo na Rocinha</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --verde: #1a7a3c; --verde-claro: #2db85a;
+  --amarelo: #f5c518; --preto: #0d0d0d;
+  --cinza: #1a1a1a; --branco: #f9f5ee;
+}
+body { font-family: 'DM Sans', sans-serif; background: var(--preto); color: var(--branco); }
+
+/* PÁGINAS */
+.pg { display: none; }
+.pg.on { display: block; }
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+  background: rgba(13,13,13,0.96); border-bottom: 2px solid var(--amarelo);
+  display: flex; align-items: center; justify-content: space-between; padding: 1rem 2rem;
+}
+.logo { font-family: 'Bebas Neue'; font-size: 1.6rem; color: var(--amarelo); letter-spacing: 2px; }
+.logo em { color: var(--verde-claro); font-style: normal; }
+nav ul { list-style: none; display: flex; gap: 1.5rem; }
+nav ul li button {
+  background: none; border: none; color: var(--branco); font-family: 'DM Sans';
+  font-size: 0.85rem; font-weight: 500; letter-spacing: 1px;
+  text-transform: uppercase; cursor: pointer; transition: color .2s;
+}
+nav ul li button:hover { color: var(--amarelo); }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  background:
+    linear-gradient(150deg, rgba(10,46,24,.82) 0%, rgba(13,13,13,.9) 65%),
+    url('./fotos/hero/hero.jpg') center/cover no-repeat;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 6rem 2rem 4rem; position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(45deg, var(--amarelo) 0, var(--amarelo) 1px, transparent 0, transparent 50%);
+  background-size: 18px 18px; opacity: 0.05; pointer-events: none;
+}
+.hero-badge {
+  display: inline-block; background: var(--amarelo); color: var(--preto);
+  font-size: 0.7rem; font-weight: 500; letter-spacing: 3px;
+  text-transform: uppercase; padding: 0.4rem 1rem; margin-bottom: 1.5rem; width: fit-content;
+}
+.hero h1 { font-family: 'Bebas Neue'; font-size: clamp(4.5rem,13vw,11rem); line-height: 0.88; margin-bottom: 1.5rem; }
+.hero h1 .am { color: var(--amarelo); }
+.hero h1 .vd { color: var(--verde-claro); }
+.hero > p { font-size: 1.1rem; color: rgba(249,245,238,.7); max-width: 460px; line-height: 1.65; margin-bottom: 2.5rem; }
+.hero-btns { display: flex; gap: 1rem; flex-wrap: wrap; }
+.stats { display: flex; gap: 3rem; margin-top: 2.5rem; }
+.stat-n { font-family: 'Bebas Neue'; font-size: 3rem; color: var(--verde-claro); line-height: 1; }
+.stat-l { font-size: .72rem; letter-spacing: 2px; text-transform: uppercase; color: rgba(249,245,238,.4); }
+
+/* BOTÕES */
+.btn {
+  padding: 1rem 2.2rem; font-family: 'DM Sans'; font-size: .95rem;
+  font-weight: 500; letter-spacing: 1px; cursor: pointer; border: none;
+  transition: all .2s; display: inline-block;
+}
+.btn-am { background: var(--amarelo); color: var(--preto); }
+.btn-am:hover { background: #ffd84a; transform: translateY(-2px); }
+.btn-out { background: transparent; color: var(--branco); border: 2px solid var(--branco); }
+.btn-out:hover { border-color: var(--amarelo); color: var(--amarelo); }
+.btn-vd { background: var(--preto); color: var(--amarelo); }
+.btn-vd:hover { opacity: .85; }
+
+/* SEÇÕES */
+.sec { padding: 5.5rem 2rem; }
+.sec-tag { font-size: .72rem; letter-spacing: 3px; text-transform: uppercase; color: var(--verde-claro); margin-bottom: .8rem; }
+.sec-titulo { font-family: 'Bebas Neue'; font-size: clamp(2.5rem,6vw,5rem); line-height: 1; margin-bottom: 2rem; }
+
+/* SOBRE */
+.sobre-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+.sobre-img {
+  aspect-ratio: 4/5;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.08);
+}
+.sobre-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sobre-texto p { color: rgba(249,245,238,.75); line-height: 1.8; margin-bottom: 1.1rem; font-size: 1rem; }
+.sobre-texto strong { color: var(--amarelo); font-weight: 500; }
+
+/* CARDS PASSEIOS */
+.cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 1px; background: rgba(255,255,255,.08); }
+.card {
+  background: var(--preto); padding: 2.2rem; cursor: pointer;
+  transition: background .25s; position: relative; overflow: hidden;
+  border: none; text-align: left; color: var(--branco); font-family: 'DM Sans'; width: 100%;
+}
+.card:hover { background: var(--cinza); }
+.card::before {
+  content: ''; position: absolute; top: 0; left: 0;
+  width: 4px; height: 0; background: var(--amarelo); transition: height .3s;
+}
+.card:hover::before { height: 100%; }
+.card-n { font-family: 'Bebas Neue'; font-size: 5rem; color: rgba(255,255,255,.05); position: absolute; top: .5rem; right: 1rem; line-height: 1; }
+.card-foto {
+  width: calc(100% + 4.4rem);
+  height: 140px;
+  margin: -2.2rem -2.2rem 1.2rem;
+  object-fit: cover;
+  display: block;
+  opacity: .8;
+}
+.card h3 { font-family: 'Bebas Neue'; font-size: 1.7rem; margin-bottom: .6rem; }
+.card p { font-size: .88rem; color: rgba(249,245,238,.6); line-height: 1.55; margin-bottom: 1.2rem; }
+.card-meta { display: flex; gap: 1.2rem; font-size: .78rem; color: rgba(249,245,238,.45); margin-bottom: 1.2rem; }
+.card-preco { font-family: 'Bebas Neue'; font-size: 2rem; color: var(--verde-claro); }
+.card-preco small { font-size: 1rem; color: rgba(249,245,238,.35); font-family: 'DM Sans'; font-weight: 300; }
+
+/* GALERIA */
+.gal { display: grid; grid-template-columns: repeat(4,1fr); grid-template-rows: 200px 200px; gap: 2px; }
+.gal-item { overflow: hidden; display: flex; align-items: center; justify-content: center; transition: transform .3s; }
+.gal-item:hover { transform: scale(1.04); }
+.gal-item:first-child { grid-column: span 2; grid-row: span 2; }
+.gal-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* DEPOIMENTOS */
+.deps { display: grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap: 1.5rem; }
+.dep { border-left: 3px solid var(--amarelo); padding: 1.8rem; background: var(--cinza); }
+.dep-stars { color: var(--amarelo); margin-bottom: .8rem; }
+.dep-txt { font-style: italic; font-weight: 300; font-size: 1rem; line-height: 1.7; color: rgba(249,245,238,.85); margin-bottom: 1.2rem; }
+.dep-aut { display: flex; align-items: center; gap: .8rem; }
+.dep-av { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 500; }
+.av1 { background: var(--verde); } .av2 { background: #c04a00; } .av3 { background: #5a2d8f; }
+.dep-nome { font-weight: 500; font-size: .9rem; }
+.dep-pais { font-size: .78rem; color: rgba(249,245,238,.45); }
+
+/* CONTATO */
+.contato-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+.contato-wrap .sec-titulo { color: var(--preto); }
+.contato-wrap .sec-tag { color: rgba(0,0,0,.55); }
+.contato-wrap > div > p { color: rgba(0,0,0,.7); line-height: 1.7; margin-bottom: 1.5rem; }
+.infos { display: flex; flex-direction: column; gap: 1rem; }
+.info-item { display: flex; align-items: center; gap: .8rem; color: var(--preto); font-size: .95rem; }
+form { display: flex; flex-direction: column; gap: .9rem; }
+form input, form select, form textarea {
+  background: rgba(0,0,0,.12); border: 1.5px solid rgba(0,0,0,.2); color: var(--preto);
+  padding: .9rem 1.1rem; font-family: 'DM Sans'; font-size: .92rem;
+  outline: none; transition: border-color .2s; border-radius: 0; -webkit-appearance: none; appearance: none;
+}
+form input::placeholder, form textarea::placeholder { color: rgba(0,0,0,.45); }
+form input:focus, form select:focus, form textarea:focus { border-color: var(--preto); }
+form textarea { min-height: 120px; resize: vertical; }
+form select option { background: #1a1a1a; color: var(--branco); }
+
+/* DETALHE */
+.det-hero {
+  padding: 9rem 2rem 4rem;
+  background:
+    linear-gradient(150deg, rgba(10,46,24,.82) 0%, rgba(13,13,13,.92) 70%),
+    url('./fotos/detalhes/detalhe-default.jpg') center/cover no-repeat;
+  position: relative; overflow: hidden;
+}
+.det-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(45deg, var(--amarelo) 0, var(--amarelo) 1px, transparent 0, transparent 50%);
+  background-size: 18px 18px; opacity: 0.04; pointer-events: none;
+}
+.voltar {
+  display: inline-flex; align-items: center; gap: .5rem;
+  background: none; border: none; color: var(--amarelo);
+  font-family: 'DM Sans'; font-size: .82rem; letter-spacing: 2px;
+  text-transform: uppercase; cursor: pointer; margin-bottom: 1.5rem;
+}
+.voltar:hover { opacity: .75; }
+.det-titulo { font-family: 'Bebas Neue'; font-size: clamp(3rem,8vw,7rem); line-height: .9; }
+.det-body { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; padding: 4rem 2rem; background: var(--cinza); }
+.det-info h2 { font-family: 'Bebas Neue'; font-size: 2rem; color: var(--amarelo); margin-bottom: 1rem; }
+.det-info p { color: rgba(249,245,238,.75); line-height: 1.8; margin-bottom: 1rem; font-size: .98rem; }
+.inc-list { list-style: none; margin-top: 1rem; display: flex; flex-direction: column; gap: .65rem; }
+.inc-list li { display: flex; align-items: center; gap: .7rem; font-size: .92rem; color: rgba(249,245,238,.8); }
+.inc-list li::before { content: '✓'; color: var(--verde-claro); font-weight: 700; }
+.res-box { background: var(--preto); padding: 2.2rem; }
+.res-box h3 { font-family: 'Bebas Neue'; font-size: 1.8rem; margin-bottom: .3rem; }
+.res-preco { font-family: 'Bebas Neue'; font-size: 3rem; color: var(--verde-claro); line-height: 1; margin-bottom: 1.8rem; }
+.res-preco small { font-size: 1rem; color: rgba(249,245,238,.35); font-family: 'DM Sans'; font-weight: 300; }
+.res-box form input, .res-box form select { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.15); color: var(--branco); }
+.res-box form input::placeholder { color: rgba(255,255,255,.35); }
+.res-box form input:focus { border-color: var(--amarelo); }
+
+/* FOOTER */
+footer {
+  background: var(--preto); border-top: 2px solid var(--amarelo);
+  padding: 2.5rem 2rem; display: flex;
+  justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+}
+.foot-logo { font-family: 'Bebas Neue'; font-size: 1.8rem; color: var(--amarelo); letter-spacing: 2px; }
+.foot-logo em { color: var(--verde-claro); font-style: normal; }
+.foot-links { display: flex; gap: 1.5rem; }
+.foot-links button {
+  background: none; border: none; color: rgba(249,245,238,.45);
+  font-family: 'DM Sans'; font-size: .82rem; cursor: pointer; transition: color .2s;
+}
+.foot-links button:hover { color: var(--amarelo); }
+.foot-copy { width: 100%; text-align: center; font-size: .75rem; color: rgba(249,245,238,.25); margin-top: .5rem; }
+
+@media(max-width:768px){
+  nav ul { display: none; }
+  .sobre-wrap, .contato-wrap, .det-body { grid-template-columns: 1fr; gap: 2rem; }
+  .gal { grid-template-columns: 1fr 1fr; }
+  .gal-item:first-child { grid-column: span 2; height: 200px; }
+  .gal-item { height: 150px; }
+  .stats { gap: 1.5rem; }
+  .sec { padding: 4rem 1.2rem; }
+  nav { padding: 1rem 1.2rem; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">ROLEZINHO <em>PELA FAVELA</em></div>
+  <ul>
+    <li><button onclick="ir('home')">Início</button></li>
+    <li><button onclick="irE('sobre')">Sobre</button></li>
+    <li><button onclick="irE('passeios')">Passeios</button></li>
+    <li><button onclick="irE('contato')">Reservar</button></li>
+  </ul>
+</nav>
+
+<!-- ═══ HOME ═══ -->
+<div id="pg-home" class="pg on">
+
+  <section class="hero">
+    <div class="hero-badge">★ Turismo Autêntico no Rio de Janeiro</div>
+    <h1>ROLEZINHO<br><span class="am">PELA</span><br><span class="vd">FAVELA</span></h1>
+    <p>Explore a Rocinha com quem nasceu e cresceu aqui. Cultura, gastronomia, arte e a real vida da maior favela da América Latina.</p>
+    <div class="hero-btns">
+      <button class="btn btn-am" onclick="irE('passeios')">Ver Passeios</button>
+      <button class="btn btn-out" onclick="irE('sobre')">Nossa História</button>
+    </div>
+    <div class="stats">
+      <div><div class="stat-n">+2K</div><div class="stat-l">Turistas/ano</div></div>
+      <div><div class="stat-n">5★</div><div class="stat-l">Avaliação</div></div>
+      <div><div class="stat-n">8</div><div class="stat-l">Anos</div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="sobre" style="background:var(--cinza)">
+    <div class="sobre-wrap">
+      <div class="sobre-img"><img src="./fotos/sobre/sobre.jpg" alt="Moradores e ruas da Rocinha"></div>
+      <div class="sobre-texto">
+        <p class="sec-tag">Quem somos</p>
+        <h2 class="sec-titulo">A FAVELA<br>CONTADA POR<br>QUEM VIVE NELA</h2>
+        <p>O <strong>Rolezinho pela Favela</strong> nasceu com uma missão simples: mostrar que a Rocinha tem muito mais a oferecer do que os estereótipos. Somos moradores, somos guias, somos a própria comunidade.</p>
+        <p>Cada passeio é conduzido por <strong>guias locais certificados</strong>, que conhecem cada beco, cada história e cada sabor da nossa comunidade. O dinheiro do turismo fica na favela.</p>
+        <p>Desde 2016, recebemos turistas de mais de <strong>60 países</strong> e mostramos que a maior favela da América Latina pulsa de vida, cultura e resistência.</p>
+        <button class="btn btn-am" onclick="irE('contato')" style="margin-top:1rem">Fale Conosco</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="passeios" style="background:var(--preto)">
+    <p class="sec-tag">O que oferecemos</p>
+    <h2 class="sec-titulo">NOSSOS PASSEIOS</h2>
+    <div class="cards">
+      <button class="card" onclick="abrirPasseio('completo')">
+        <div class="card-n">01</div><img class="card-foto" src="./fotos/passeios/passeio-completo.jpg" alt="Tour principal pela Rocinha">
+        <h3>Rolezão Completo</h3>
+        <p>O tour clássico pela Rocinha: becos, vielas, mirantes, gastronomia local e papo reto sobre a história da comunidade.</p>
+        <div class="card-meta"><span>⏱ 3 horas</span><span>👥 Até 8 pessoas</span></div>
+        <div class="card-preco">R$ 120 <small>/ pessoa</small></div>
+      </button>
+      <button class="card" onclick="abrirPasseio('gastronomico')">
+        <div class="card-n">02</div><img class="card-foto" src="./fotos/passeios/passeio-gastronomico.jpg" alt="Comidas do rolê gastronômico">
+        <h3>Rolê Gastronômico</h3>
+        <p>Prove a culinária que nasce nas casas e barracas da Rocinha. Baião, moqueca, tapioca, açaí e muito mais.</p>
+        <div class="card-meta"><span>⏱ 2 horas</span><span>👥 Até 6 pessoas</span></div>
+        <div class="card-preco">R$ 95 <small>/ pessoa</small></div>
+      </button>
+      <button class="card" onclick="abrirPasseio('cultural')">
+        <div class="card-n">03</div><img class="card-foto" src="./fotos/passeios/passeio-cultural.jpg" alt="Arte urbana e cultura na Rocinha">
+        <h3>Rolê Cultural</h3>
+        <p>Arte de rua, funk, grafite, projetos sociais e a cena cultural efervescente que poucas pessoas conhecem.</p>
+        <div class="card-meta"><span>⏱ 2h30</span><span>👥 Até 10 pessoas</span></div>
+        <div class="card-preco">R$ 85 <small>/ pessoa</small></div>
+      </button>
+      <button class="card" onclick="abrirPasseio('fotografia')">
+        <div class="card-n">04</div><img class="card-foto" src="./fotos/passeios/passeio-fotografia.jpg" alt="Passeio de fotografia na favela">
+        <h3>Rolê de Fotografia</h3>
+        <p>Para fotógrafos e amantes do registro visual. Os melhores ângulos e vistas do Rio que só a Rocinha oferece.</p>
+        <div class="card-meta"><span>⏱ 3h30</span><span>👥 Até 5 pessoas</span></div>
+        <div class="card-preco">R$ 140 <small>/ pessoa</small></div>
+      </button>
+    </div>
+  </section>
+
+  <section class="sec" style="background:var(--cinza)">
+    <p class="sec-tag">A comunidade em imagens</p>
+    <h2 class="sec-titulo">GALERIA</h2>
+    <div class="gal">
+      <div class="gal-item"><img src="./fotos/galeria/favela-1.jpg" alt="Vista da comunidade da Rocinha"></div>
+      <div class="gal-item"><img src="./fotos/galeria/favela-2.jpg" alt="Comida local da Rocinha"></div>
+      <div class="gal-item"><img src="./fotos/galeria/favela-3.jpg" alt="Arte urbana e grafites na favela"></div>
+      <div class="gal-item"><img src="./fotos/galeria/favela-4.jpg" alt="Passeio fotográfico na comunidade"></div>
+      <div class="gal-item"><img src="./fotos/galeria/favela-5.jpg" alt="Pôr do sol visto da Rocinha"></div>
+    </div>
+  </section>
+
+  <section class="sec" style="background:var(--preto)">
+    <p class="sec-tag">O que dizem sobre nós</p>
+    <h2 class="sec-titulo">QUEM JÁ FEZ O ROLÊ</h2>
+    <div class="deps">
+      <div class="dep">
+        <div class="dep-stars">★★★★★</div>
+        <p class="dep-txt">"Experiência que mudou minha visão sobre o Brasil. O guia Lucas é incrível — sabe tudo sobre a Rocinha e faz você se sentir parte da comunidade!"</p>
+        <div class="dep-aut"><div class="dep-av av1">SM</div><div><div class="dep-nome">Sophie Müller</div><div class="dep-pais">Alemanha 🇩🇪</div></div></div>
+      </div>
+      <div class="dep">
+        <div class="dep-stars">★★★★★</div>
+        <p class="dep-txt">"Fiz o Rolê Gastronômico e foi uma das melhores experiências da viagem ao Rio. Comi coisas que nunca imaginei e aprendi muito sobre a vida na favela!"</p>
+        <div class="dep-aut"><div class="dep-av av2">MF</div><div><div class="dep-nome">Maria Fernández</div><div class="dep-pais">Espanha 🇪🇸</div></div></div>
+      </div>
+      <div class="dep">
+        <div class="dep-stars">★★★★★</div>
+        <p class="dep-txt">"As fotos que tirei no Rolê de Fotografia são as melhores da minha viagem inteira ao Brasil. Simplesmente impossível de reproduzir em outro lugar."</p>
+        <div class="dep-aut"><div class="dep-av av3">JT</div><div><div class="dep-nome">James Thompson</div><div class="dep-pais">Estados Unidos 🇺🇸</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="contato" style="background:var(--verde-claro)">
+    <div class="contato-wrap">
+      <div>
+        <p class="sec-tag">Fale com a gente</p>
+        <h2 class="sec-titulo">BORA MARCAR<br>O ROLÊ?</h2>
+        <p>Preencha o formulário ao lado. Ao clicar em enviar, sua mensagem vai direto pro nosso WhatsApp!</p>
+        <div class="infos">
+          <div class="info-item"><span>📍</span><span>Rocinha, Rio de Janeiro – RJ</span></div>
+          <div class="info-item"><span>📱</span><span>(21) 96767-6285</span></div>
+          <div class="info-item"><span>📸</span><span>@rolezinhopelafavela</span></div>
+        </div>
+      </div>
+      <form onsubmit="enviarContato(event)">
+        <input id="c-nome" type="text" placeholder="Seu nome" required>
+        <input id="c-email" type="email" placeholder="Seu e-mail" required>
+        <input id="c-zap" type="text" placeholder="Seu WhatsApp (opcional)">
+        <select id="c-passeio" required>
+          <option value="" disabled selected>Qual passeio te interessa?</option>
+          <option>Rolezão Completo – R$ 120</option>
+          <option>Rolê Gastronômico – R$ 95</option>
+          <option>Rolê Cultural – R$ 85</option>
+          <option>Rolê de Fotografia – R$ 140</option>
+          <option>Tenho uma dúvida geral</option>
+        </select>
+        <textarea id="c-msg" placeholder="Datas, número de pessoas, dúvidas..."></textarea>
+        <button type="submit" class="btn btn-vd">Enviar no WhatsApp →</button>
+      </form>
+    </div>
+  </section>
+
+</div><!-- fim home -->
+
+<!-- ═══ DETALHE ═══ -->
+<div id="pg-detalhe" class="pg">
+  <div class="det-hero">
+    <button class="voltar" onclick="ir('home')">← Voltar</button>
+    <p class="sec-tag" id="d-tag"></p>
+    <h1 class="det-titulo" id="d-titulo"></h1>
+  </div>
+  <div class="det-body">
+    <div class="det-info">
+      <h2>Sobre este passeio</h2>
+      <p id="d-desc1"></p><p id="d-desc2"></p>
+      <h2 style="margin-top:1.8rem">O que está incluso</h2>
+      <ul class="inc-list" id="d-inc"></ul>
+    </div>
+    <div>
+      <div class="res-box">
+        <h3>Reservar agora</h3>
+        <div class="res-preco"><span id="d-preco"></span> <small>/ pessoa</small></div>
+        <form onsubmit="enviarReserva(event)">
+          <input id="r-nome" type="text" placeholder="Seu nome" required>
+          <input id="r-email" type="email" placeholder="Seu e-mail" required>
+          <input id="r-zap" type="text" placeholder="Seu WhatsApp">
+          <input id="r-data" type="date" required>
+          <input id="r-pess" type="number" min="1" max="10" placeholder="Nº de pessoas" required>
+          <button type="submit" class="btn btn-am" style="width:100%">Reservar pelo WhatsApp →</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-logo">ROLEZINHO <em>PELA FAVELA</em></div>
+  <div class="foot-links">
+    <button onclick="ir('home')">Início</button>
+    <button onclick="irE('sobre')">Sobre</button>
+    <button onclick="irE('passeios')">Passeios</button>
+    <button onclick="irE('contato')">Contato</button>
+  </div>
+  <div class="foot-copy">© 2024 Rolezinho pela Favela · Rocinha, Rio de Janeiro · Turismo Comunitário</div>
+</footer>
+
+<script>
+var ZAP = '5521967676285';
+
+function ir(pg) {
+  document.querySelectorAll('.pg').forEach(function(el){ el.classList.remove('on'); });
+  document.getElementById('pg-' + pg).classList.add('on');
+  window.scrollTo(0, 0);
+}
+
+/* vai pra home E rola até a seção */
+function irE(id) {
+  /* se já estamos na home, só rola */
+  if (document.getElementById('pg-home').classList.contains('on')) {
+    rolar(id);
+  } else {
+    ir('home');
+    /* espera a home aparecer e depois rola */
+    setTimeout(function(){ rolar(id); }, 100);
+  }
+}
+
+function rolar(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var y = el.getBoundingClientRect().top + window.scrollY - 65;
+  window.scrollTo({ top: y, behavior: 'smooth' });
+}
+
+var passeios = {
+  completo:     { tag:'🚶‍♂️ Tour Principal', titulo:'ROLEZÃO COMPLETO',    preco:'R$ 120', foto:'./fotos/detalhes/detalhe-completo.jpg', desc1:'O tour mais completo pela Rocinha. Durante 3 horas, você percorre ruas, becos e vielas ao lado de um guia local que nasceu e cresceu aqui.', desc2:'Você vai conhecer o dia a dia da comunidade, provar um lanche típico, visitar um projeto social, subir nos melhores mirantes com vista pro Rio e entender como mais de 100 mil pessoas vivem aqui.', inc:['Guia local certificado bilíngue','Lanche típico da Rocinha','Visita a projeto social','Seguro de passeio','Duração: 3 horas'] },
+  gastronomico: { tag:'🍛 Gastronomia',      titulo:'ROLÊ GASTRONÔMICO',    preco:'R$ 95',  foto:'./fotos/detalhes/detalhe-gastronomico.jpg', desc1:'Um passeio para quem ama comer. Percorra as melhores barracas e pequenos restaurantes da Rocinha, provando pratos que contam a história da migração nordestina.', desc2:'Moqueca, baião de dois, tapioca, caldo de mocotó, açaí verdadeiro e muito mais. Cada prato tem uma história e cada vendedor uma trajetória incrível.', inc:['Guia gastronômico local','5 degustações incluídas','Bebida inclusa','Receita de prato típico','Duração: 2 horas'] },
+  cultural:     { tag:'🎨 Arte & Cultura',   titulo:'ROLÊ CULTURAL',        preco:'R$ 85',  foto:'./fotos/detalhes/detalhe-cultural.jpg', desc1:'Descubra o lado artístico da Rocinha. Murais de grafite gigantes, projetos de dança e música, oficinas de artesanato e uma cena criativa que poucos turistas conhecem.', desc2:'Você vai visitar ateliê de artistas locais, assistir a apresentação de funk ou samba, e conversar com jovens talentos que usam a arte como transformação social.', inc:['Guia cultural especializado','Visita a ateliê local','Apresentação cultural ao vivo','Souvenir artesanal','Duração: 2h30'] },
+  fotografia:   { tag:'📸 Fotografia',       titulo:'ROLÊ DE FOTOGRAFIA',   preco:'R$ 140', foto:'./fotos/detalhes/detalhe-fotografia.jpg', desc1:'Criado para fotógrafos amadores e profissionais. O passeio leva você pelos melhores ângulos e luz da Rocinha: vista aérea do Rio, textura das construções, retratos do cotidiano.', desc2:'O guia conhece cada ponto de luz, cada janela aberta na hora certa e cada morador que aceita ser fotografado. Ética, respeito e belas imagens garantidas.', inc:['Guia fotógrafo profissional','Acesso a pontos exclusivos','Permissão para fotografar moradores','Dicas técnicas','Duração: 3h30','Grupos até 5 pessoas'] }
+};
+
+function abrirPasseio(id) {
+  var p = passeios[id];
+  var detHero = document.querySelector('.det-hero');
+  detHero.style.background =
+    "linear-gradient(150deg, rgba(10,46,24,.82) 0%, rgba(13,13,13,.92) 70%), url('" + p.foto + "') center/cover no-repeat";
+  document.getElementById('d-tag').textContent = p.tag;
+  document.getElementById('d-titulo').textContent = p.titulo;
+  document.getElementById('d-preco').textContent = p.preco;
+  document.getElementById('d-desc1').textContent = p.desc1;
+  document.getElementById('d-desc2').textContent = p.desc2;
+  document.getElementById('d-inc').innerHTML = p.inc.map(function(i){ return '<li>'+i+'</li>'; }).join('');
+  ir('detalhe');
+}
+
+function abrirWA(txt) {
+  window.open('https://wa.me/' + ZAP + '?text=' + encodeURIComponent(txt), '_blank');
+}
+
+function enviarContato(e) {
+  e.preventDefault();
+  var txt =
+    '👋 Olá! Vim pelo site do Rolezinho pela Favela.\n\n' +
+    '📛 Nome: ' + document.getElementById('c-nome').value + '\n' +
+    '✉️ E-mail: ' + document.getElementById('c-email').value + '\n' +
+    (document.getElementById('c-zap').value ? '📱 WhatsApp: ' + document.getElementById('c-zap').value + '\n' : '') +
+    '🗺️ Passeio: ' + document.getElementById('c-passeio').value + '\n' +
+    (document.getElementById('c-msg').value ? '\n💬 ' + document.getElementById('c-msg').value : '');
+  abrirWA(txt);
+  e.target.reset();
+}
+
+function enviarReserva(e) {
+  e.preventDefault();
+  var txt =
+    '👋 Olá! Quero reservar um passeio!\n\n' +
+    '🗺️ Passeio: ' + document.getElementById('d-titulo').textContent + ' (' + document.getElementById('d-preco').textContent + '/pessoa)\n' +
+    '📛 Nome: ' + document.getElementById('r-nome').value + '\n' +
+    '✉️ E-mail: ' + document.getElementById('r-email').value + '\n' +
+    (document.getElementById('r-zap').value ? '📱 WhatsApp: ' + document.getElementById('r-zap').value + '\n' : '') +
+    '📅 Data: ' + document.getElementById('r-data').value + '\n' +
+    '👥 Pessoas: ' + document.getElementById('r-pess').value;
+  abrirWA(txt);
+  e.target.reset();
+}
+</script>
+</body>
+</html>
